@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clone Giọng Nói — IDECO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#ee3a23;
+    --red-dark:#c62d1a;
+    --red-tint:#fdeceA;
+    --ink:#1c1f26;
+    --ink-soft:#4a4e57;
+    --paper:#faf9f7;
+    --card:#ffffff;
+    --line:#e8e4dc;
+    --muted:#8a8d94;
+    --ok:#1f9d55;
+    --warn:#b8860b;
+    --radius:14px;
+    --shadow: 0 2px 10px rgba(28,31,38,0.05), 0 1px 2px rgba(28,31,38,0.04);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--red-tint); color:var(--red-dark);}
+
+  /* ---------- Layout ---------- */
+  #app{max-width:1080px;margin:0 auto;padding:0 20px 64px;}
+
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 0 18px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:22px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand .mark{
+    width:40px;height:40px;border-radius:10px;
+    background:linear-gradient(135deg,var(--red),var(--red-dark));
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:800;font-size:15px;letter-spacing:0.5px;
+    box-shadow:0 4px 10px rgba(238,58,35,0.28);
+    flex-shrink:0;
+  }
+  .brand .txt h1{margin:0;font-size:17px;font-weight:800;letter-spacing:0.2px;}
+  .brand .txt p{margin:1px 0 0;font-size:12.5px;color:var(--muted);}
+  .lock-pill{
+    font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;
+    padding:6px 12px;border:1px solid var(--line);border-radius:100px;background:#fff;
+  }
+  .lock-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);}
+  .lock-pill.locked .dot{background:var(--muted);}
+
+  nav.tabs{
+    display:flex;gap:6px;background:#fff;border:1px solid var(--line);
+    padding:5px;border-radius:100px;margin-bottom:26px;
+    width:fit-content;
+  }
+  nav.tabs button{
+    border:none;background:transparent;padding:9px 18px;border-radius:100px;
+    font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink-soft);
+    cursor:pointer;transition:all .15s ease;
+  }
+  nav.tabs button:hover{color:var(--ink);}
+  nav.tabs button.active{background:var(--red);color:#fff;box-shadow:0 3px 8px rgba(238,58,35,0.3);}
+
+  section.tab{display:none;animation:fade .25s ease;}
+  section.tab.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  .grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;}
+  @media (max-width:840px){.grid2{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px 22px 24px;box-shadow:var(--shadow);
+  }
+  .card + .card{margin-top:18px;}
+  .card h2{margin:0 0 4px;font-size:15px;font-weight:700;}
+  .card .sub{margin:0 0 18px;font-size:12.5px;color:var(--muted);}
+
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin:14px 0 6px;}
+  label:first-of-type{margin-top:0;}
+  input[type=text], input[type=password], input[type=url], textarea, select{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;
+    font-family:inherit;font-size:13.5px;color:var(--ink);background:#fff;
+    outline:none;transition:border-color .15s;
+  }
+  input[type=text]:focus, input[type=password]:focus, input[type=url]:focus, textarea:focus, select:focus{
+    border-color:var(--red);
+  }
+  textarea{resize:vertical;min-height:110px;line-height:1.5;}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:5px;}
+
+  .row{display:flex;gap:10px;}
+  .row > *{flex:1;}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    border:none;border-radius:9px;padding:10px 16px;font-family:inherit;
+    font-size:13.5px;font-weight:700;cursor:pointer;transition:all .15s;
+  }
+  .btn-primary{background:var(--red);color:#fff;}
+  .btn-primary:hover{background:var(--red-dark);}
+  .btn-primary:disabled{background:#e2b6ae;cursor:not-allowed;}
+  .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:#cfcbc2;}
+  .btn-danger{background:#fff;color:var(--red);border:1px solid #f3c9c3;}
+  .btn-danger:hover{background:var(--red-tint);}
+  .btn-block{width:100%;margin-top:16px;}
+  .btn-sm{padding:6px 11px;font-size:12px;border-radius:7px;}
+
+  .rec-zone{
+    border:1.5px dashed var(--line);border-radius:12px;padding:18px;text-align:center;
+    background:#fdfcfb;
+  }
+  .rec-btn{
+    width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;
+    background:var(--red);color:#fff;font-size:20px;display:flex;align-items:center;
+    justify-content:center;margin:0 auto 10px;transition:all .15s;
+    box-shadow:0 4px 12px rgba(238,58,35,0.3);
+  }
+  .rec-btn.recording{background:var(--ink);animation:pulse 1.2s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(28,31,38,0.35);}70%{box-shadow:0 0 0 14px rgba(28,31,38,0);}100%{box-shadow:0 0 0 0 rgba(28,31,38,0);}}
+  .rec-time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--ink-soft);font-weight:600;}
+  .rec-label{font-size:12px;color:var(--muted);margin-top:2px;}
+
+  .divider-or{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--muted);font-size:11.5px;}
+  .divider-or::before, .divider-or::after{content:'';flex:1;height:1px;background:var(--line);}
+
+  .upload-zone{
+    border:1.5px dashed var(--line);border-radius:12px;padding:16px;text-align:center;
+    cursor:pointer;background:#fdfcfb;font-size:12.5px;color:var(--muted);
+  }
+  .upload-zone:hover{border-color:var(--red);color:var(--red-dark);}
+
+  audio{width:100%;margin-top:12px;}
+
+  .voice-list{display:flex;flex-direction:column;gap:10px;}
+  .voice-item{
+    display:flex;align-items:center;gap:12px;padding:12px 14px;
+    border:1px solid var(--line);border-radius:11px;background:#fdfcfb;
+  }
+  .voice-avatar{
+    width:38px;height:38px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;
+  }
+  .voice-meta{flex:1;min-width:0;}
+  .voice-meta .name{font-size:13.5px;font-weight:700;}
+  .voice-meta .desc{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .voice-actions{display:flex;gap:6px;flex-shrink:0;}
+  .icon-btn{
+    width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-soft);
+    font-size:13px;
+  }
+  .icon-btn:hover{border-color:var(--red);color:var(--red);}
+  .empty{text-align:center;padding:30px 10px;color:var(--muted);font-size:13px;}
+  .empty .big{font-size:26px;margin-bottom:6px;}
+
+  .source-toggle{display:flex;gap:8px;margin-bottom:4px;}
+  .source-opt{
+    flex:1;border:1.5px solid var(--line);border-radius:11px;padding:12px 14px;cursor:pointer;
+    background:#fff;transition:all .15s;
+  }
+  .source-opt.active{border-color:var(--red);background:var(--red-tint);}
+  .source-opt .t{font-size:13px;font-weight:700;}
+  .source-opt .d{font-size:11px;color:var(--muted);margin-top:2px;}
+
+  .slider-row{margin-top:14px;}
+  .slider-row .lbl{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;}
+  .slider-row .lbl span:last-child{color:var(--red);font-variant-numeric:tabular-nums;}
+  input[type=range]{width:100%;accent-color:var(--red);}
+
+  .result-box{
+    margin-top:18px;padding:16px;border-radius:12px;background:var(--red-tint);
+    border:1px solid #f6d3cd;display:none;
+  }
+  .result-box.show{display:block;}
+  .result-box .top{display:flex;justify-content:space-between;align-items:center;}
+  .result-box .top strong{font-size:13px;}
+
+  table.hist{width:100%;border-collapse:collapse;font-size:12.5px;}
+  table.hist th{text-align:left;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);}
+  table.hist td{padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:middle;}
+  table.hist tr:last-child td{border-bottom:none;}
+  .tag{display:inline-block;padding:2px 9px;border-radius:100px;font-size:11px;font-weight:700;}
+  .tag.sys{background:#eef1f6;color:#4a5468;}
+  .tag.ai{background:var(--red-tint);color:var(--red-dark);}
+  .txt-clip{max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle;}
+
+  .msg{padding:10px 13px;border-radius:9px;font-size:12.5px;margin-top:12px;display:none;}
+  .msg.show{display:block;}
+  .msg.err{background:#fdecea;color:#a3271c;border:1px solid #f6c9c2;}
+  .msg.ok{background:#eaf7ee;color:#177a3e;border:1px solid #c7e9d1;}
+  .msg.info{background:#eef3fb;color:#2b4f8c;border:1px solid #cfdcf3;}
+
+  /* ---- Settings tab ---- */
+  .lock-wrap{max-width:380px;margin:40px auto;text-align:center;}
+  .lock-wrap .icon{
+    width:54px;height:54px;border-radius:50%;background:var(--red-tint);color:var(--red);
+    display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 14px;
+  }
+  .lock-wrap h2{margin:0 0 4px;font-size:16px;}
+  .lock-wrap p{margin:0 0 18px;font-size:12.5px;color:var(--muted);}
+  .pw-toggle{
+    position:relative;
+  }
+  .pw-toggle button{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    border:none;background:none;color:var(--muted);font-size:11.5px;cursor:pointer;font-weight:600;
+  }
+  .note{
+    background:#fff8ea;border:1px solid #f0e0b0;color:#7a5c00;font-size:12px;
+    padding:12px 14px;border-radius:10px;line-height:1.55;margin-top:16px;
+  }
+  .settings-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+  footer.app-footer{text-align:center;color:var(--muted);font-size:11.5px;margin-top:38px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark">ID</div>
+      <div class="txt">
+        <h1>Clone Giọng Nói</h1>
+        <p>IDECO · Nhân bản giọng nói &amp; chuyển văn bản thành giọng nói</p>
+      </div>
+    </div>
+    <div class="lock-pill locked" id="lockPill"><span class="dot"></span><span id="lockPillTxt">Cài đặt: đã khoá</span></div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="clone">Nhân bản giọng nói</button>
+    <button class="tab-btn" data-tab="tts">Văn bản → Giọng nói</button>
+    <button class="tab-btn" data-tab="settings">Cài đặt</button>
+  </nav>
+
+  <!-- ===================== TAB 1: NHÂN BẢN GIỌNG NÓI ===================== -->
+  <section class="tab active" id="tab-clone">
+    <div class="grid2">
+      <div class="card">
+        <h2>Thêm mẫu giọng mới</h2>
+        <p class="sub">Ghi âm trực tiếp hoặc tải lên một đoạn giọng nói mẫu để lưu hồ sơ giọng.</p>
+
+        <label>Tên giọng</label>
+        <input type="text" id="voiceName" placeholder="Ví dụ: Giọng chị Huyền, Giọng anh Dũng...">
+
+        <div class="row">
+          <div>
+            <label>Giới tính</label>
+            <select id="voiceGender">
+              <option value="Nữ">Nữ</option>
+              <option value="Nam">Nam</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+          <div>
+            <label>Phong cách nói</label>
+            <input type="text" id="voiceStyle" placeholder="Nhẹ nhàng, truyền cảm, dứt khoát...">
+          </div>
+        </div>
+
+        <label>Mẫu giọng nói</label>
+        <div class="rec-zone">
+          <button class="rec-btn" id="recBtn" title="Bắt đầu ghi âm">●</button>
+          <div class="rec-time" id="recTime">00:00</div>
+          <div class="rec-label">Nhấn để ghi âm mẫu giọng (khoảng 15–30 giây là đủ)</div>
+        </div>
+
+        <div class="divider-or">hoặc</div>
+
+        <div class="upload-zone" id="uploadZone">
+          📁 Tải lên file âm thanh (mp3, wav, m4a...)
+        </div>
+        <input type="file" id="uploadInput" accept="audio/*" style="display:none">
+
+        <audio id="samplePreview" controls style="display:none;"></audio>
+
+        <div class="row" style="margin-top:14px;">
+          <div>
+            <label>Ngôn ngữ giọng mẫu</label>
+            <select id="voiceLanguage">
+              <option value="vi">Tiếng Việt</option>
+              <option value="en">Tiếng Anh</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;padding-bottom:10px;">
+            <label style="display:flex;align-items:center;gap:7px;margin:0;font-weight:600;">
+              <input type="checkbox" id="voiceDenoise" checked style="width:auto;"> Khử nhiễu (denoise)
+            </label>
+          </div>
+        </div>
+
+        <button class="btn btn-ghost btn-block" id="cloneNoizBtn" disabled>🧬 Nhân bản giọng qua NOIZ (tự lấy Voice ID)</button>
+
+        <label>Voice ID trên NOIZ <span style="font-weight:400;color:var(--muted);">(để dùng cho tạo giọng AI)</span></label>
+        <input type="text" id="voiceNoizId" placeholder="Tự điền sau khi nhân bản qua NOIZ, hoặc nhập tay">
+        <div class="hint">Nhân bản qua nút phía trên sẽ tự điền vào đây. Nếu bỏ trống, giọng này chỉ dùng để nghe mẫu, không tạo được giọng nói AI ở tab 2.</div>
+
+        <button class="btn btn-primary btn-block" id="saveVoiceBtn" disabled>Lưu mẫu giọng</button>
+        <div class="msg" id="cloneMsg"></div>
+        <div class="msg" id="cloneNoizMsg"></div>
+      </div>
+
+      <div class="card">
+        <div class="settings-head">
+          <h2>Giọng đã lưu</h2>
+          <button class="btn btn-ghost btn-sm" id="syncNoizBtn">⟳ Đồng bộ từ NOIZ</button>
+        </div>
+        <p class="sub">Danh sách hồ sơ giọng đã nhân bản, dùng ở tab "Văn bản → Giọng nói".</p>
+        <div class="msg" id="syncMsg"></div>
+        <div class="voice-list" id="voiceList">
+          <div class="empty"><div class="big">🎙️</div>Chưa có giọng nào được lưu</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 2: VĂN BẢN → GIỌNG NÓI ===================== -->
+  <section class="tab" id="tab-tts">
+    <div class="grid2">
+      <div class="card">
+        <h2>Nhập văn bản</h2>
+        <p class="sub">Nhập nội dung cần chuyển thành giọng nói.</p>
+        <textarea id="ttsText" placeholder="Nhập văn bản tại đây..."></textarea>
+        <div class="hint" id="charCount">0 ký tự</div>
+
+        <label style="margin-top:18px;">Nguồn giọng</label>
+        <div class="source-toggle">
+          <div class="source-opt active" id="optSystem">
+            <div class="t">Giọng hệ thống</div>
+            <div class="d">Offline, không cần API</div>
+          </div>
+          <div class="source-opt" id="optAI">
+            <div class="t">Giọng AI đã nhân bản</div>
+            <div class="d">Qua API NOIZ</div>
+          </div>
+        </div>
+
+        <!-- Hệ thống -->
+        <div id="panelSystem">
+          <label>Chọn giọng</label>
+          <select id="systemVoiceSelect"></select>
+
+          <div class="slider-row">
+            <div class="lbl"><span>Tốc độ nói</span><span id="rateVal">1.0×</span></div>
+            <input type="range" id="rateRange" min="0.5" max="2" step="0.1" value="1">
+          </div>
+          <div class="slider-row">
+            <div class="lbl"><span>Cao độ (pitch)</span><span id="pitchVal">1.0</span></div>
+            <input type="range" id="pitchRange" min="0" max="2" step="0.1" value="1">
+          </div>
+        </div>
+
+        <!-- AI -->
+        <div id="panelAI" style="display:none;">
+          <label>Chọn giọng đã nhân bản</label>
+          <select id="aiVoiceSelect"></select>
+
+          <label>Phong cách nói (tùy chỉnh)</label>
+          <input type="text" id="aiStyleOverride" placeholder="Để trống sẽ dùng phong cách đã lưu của giọng">
+
+          <div class="slider-row">
+            <div class="lbl"><span>Tốc độ nói</span><span id="aiRateVal">1.0×</span></div>
+            <input type="range" id="aiRateRange" min="0.5" max="2" step="0.1" value="1">
+          </div>
+          <div class="slider-row">
+            <div class="lbl"><span>Cao độ (pitch)</span><span id="aiPitchVal">1.0</span></div>
+            <input type="range" id="aiPitchRange" min="0" max="2" step="0.1" value="1">
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="generateBtn">Tạo giọng nói</button>
+        <div class="msg" id="ttsMsg"></div>
+
+        <div class="result-box" id="resultBox">
+          <div class="top"><strong>Kết quả</strong><span id="resultTag" class="tag sys">Hệ thống</span></div>
+          <audio id="resultAudio" controls></audio>
+          <button class="btn btn-ghost btn-sm" id="downloadBtn" style="margin-top:10px;display:none;">⬇ Tải xuống</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Lịch sử tạo giọng nói</h2>
+        <p class="sub">Các lần tạo gần đây được lưu trên thiết bị này.</p>
+        <div id="histWrap">
+          <div class="empty"><div class="big">🕘</div>Chưa có lịch sử</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 3: CÀI ĐẶT ===================== -->
+  <section class="tab" id="tab-settings">
+    <div class="card" id="lockCard">
+      <div class="lock-wrap">
+        <div class="icon">🔒</div>
+        <h2>Khu vực bảo mật</h2>
+        <p>Nhập mật khẩu để cấu hình API và các tuỳ chọn hệ thống</p>
+        <div class="pw-toggle">
+          <input type="password" id="pwInput" placeholder="Nhập mật khẩu">
+          <button type="button" id="pwShowBtn">HIỆN</button>
+        </div>
+        <button class="btn btn-primary btn-block" id="unlockBtn">Mở khoá</button>
+        <div class="msg" id="lockMsg"></div>
+      </div>
+    </div>
+
+    <div class="card" id="settingsCard" style="display:none;">
+      <div class="settings-head">
+        <h2>Cấu hình API NOIZ</h2>
+        <button class="btn btn-ghost btn-sm" id="relockBtn">🔒 Khoá lại</button>
+      </div>
+      <p class="sub">Thông tin kết nối dịch vụ nhân bản giọng nói AI.</p>
+
+      <label>Địa chỉ Proxy (Cloud Function)</label>
+      <input type="url" id="proxyUrlInput" placeholder="https://asia-southeast1-TEN_PROJECT.cloudfunctions.net">
+      <div class="hint">App gọi TTS/danh sách giọng qua proxy này thay vì gọi thẳng noiz.ai để tránh lỗi CORS. API key NOIZ đã được đặt sẵn trong Cloud Function, không cần nhập ở đây.</div>
+
+      <button class="btn btn-primary" id="saveApiBtn" style="margin-top:16px;">Lưu cấu hình</button>
+      <div class="msg" id="apiMsg"></div>
+
+      <div class="note">
+        ⚠️ Trình duyệt không thể gọi thẳng <code>https://noiz.ai</code> vì NOIZ chặn CORS (chỉ nhận gọi server-to-server). Cần deploy Cloud Function proxy rồi dán địa chỉ vào ô trên. Sau khi deploy, 3 hàm sẵn dùng là <code>&lt;Proxy URL&gt;/noizTts</code> (tạo giọng nói), <code>&lt;Proxy URL&gt;/noizVoices</code> (lấy danh sách giọng) và <code>&lt;Proxy URL&gt;/noizCloneVoice</code> (nhân bản giọng mới, dùng ở tab 1).
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--line);margin:22px 0;">
+
+      <h2 style="margin-bottom:10px;">Đổi mật khẩu cài đặt</h2>
+      <label>Mật khẩu mới</label>
+      <input type="password" id="newPwInput" placeholder="Nhập mật khẩu mới">
+      <button class="btn btn-ghost" id="changePwBtn" style="margin-top:12px;">Cập nhật mật khẩu</button>
+      <div class="msg" id="pwChangeMsg"></div>
+    </div>
+  </section>
+
+  <footer class="app-footer">Clone Giọng Nói · IDECO · Dữ liệu lưu cục bộ trên trình duyệt (IndexedDB)</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     0. HẰNG SỐ & TIỆN ÍCH
+  ============================================================ */
+  const DEFAULT_PASSWORD = "minhtriet1973";
+  const DEFAULT_ENDPOINT = "https://noiz.ai";
+  const LS_PROXY_URL = "cgn_noiz_proxy_url";
+  const LS_UNLOCKED = "cgn_settings_unlocked";
+  const LS_PASSWORD = "cgn_settings_password";
+
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+  function fmtTime(sec){
+    const m = Math.floor(sec/60).toString().padStart(2,"0");
+    const s = Math.floor(sec%60).toString().padStart(2,"0");
+    return m+":"+s;
+  }
+  function showMsg(el, text, type){
+    el.textContent = text;
+    el.className = "msg show " + type;
+    if(type !== "err"){
+      setTimeout(()=>{ el.classList.remove("show"); }, 4000);
+    }
+  }
+  function fmtDate(ts){
+    const d = new Date(ts);
+    return d.toLocaleString("vi-VN", {day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  }
+  function initials(name){
+    return (name||"?").trim().slice(0,1).toUpperCase();
+  }
+  function colorFor(str){
+    const palette = ["#ee3a23","#2b6ecb","#1f9d55","#b8860b","#7952b3","#c62d1a"];
+    let hash = 0;
+    for(let i=0;i<str.length;i++){ hash = str.charCodeAt(i) + ((hash<<5)-hash); }
+    return palette[Math.abs(hash) % palette.length];
+  }
+
+  /* ============================================================
+     1. INDEXEDDB — lưu mẫu giọng & lịch sử audio
+  ============================================================ */
+  const DB_NAME = "CloneGiongNoiDB";
+  const DB_VERSION = 1;
+  let dbPromise = null;
+
+  function openDB(){
+    if(dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject)=>{
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (e)=>{
+        const db = e.target.result;
+        if(!db.objectStoreNames.contains("voices")){
+          db.createObjectStore("voices", {keyPath:"id", autoIncrement:true});
+        }
+        if(!db.objectStoreNames.contains("history")){
+          db.createObjectStore("history", {keyPath:"id", autoIncrement:true});
+        }
+      };
+      req.onsuccess = (e)=> resolve(e.target.result);
+      req.onerror = (e)=> reject(e.target.error);
+    });
+    return dbPromise;
+  }
+
+  async function dbAdd(store, obj){
+    const db = await openDB();
+    return new Promise((resolve, reject)=>{
+      const tx = db.transaction(store, "readwrite");
+      const req = tx.objectStore(store).add(obj);
+      req.onsuccess = ()=> resolve(req.result);
+      req.onerror = (e)=> reject(e.target.error);
+    });
+  }
+  async function dbPut(store, obj){
+    const db = await openDB();
+    return new Promise((resolve, reject)=>{
+      const tx = db.transaction(store, "readwrite");
+      const req = tx.objectStore(store).put(obj);
+      req.onsuccess = ()=> resolve(req.result);
+      req.onerror = (e)=> reject(e.target.error);
+    });
+  }
+  async function dbGetAll(store){
+    const db = await openDB();
+    return new Promise((resolve, reject)=>{
+      const tx = db.transaction(store, "readonly");
+      const req = tx.objectStore(store).getAll();
+      req.onsuccess = ()=> resolve(req.result || []);
+      req.onerror = (e)=> reject(e.target.error);
+    });
+  }
+  async function dbDelete(store, id){
+    const db = await openDB();
+    return new Promise((resolve, reject)=>{
+      const tx = db.transaction(store, "readwrite");
+      const req = tx.objectStore(store).delete(id);
+      req.onsuccess = ()=> resolve();
+      req.onerror = (e)=> reject(e.target.error);
+    });
+  }
+
+  /* ============================================================
+     2. CHUYỂN TAB
+  ============================================================ */
+  $$(".tab-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      $$(".tab-btn").forEach(b=>b.classList.remove("active"));
+      $$(".tab").forEach(t=>t.classList.remove("active"));
+      btn.classList.add("active");
+      $("#tab-"+btn.dataset.tab).classList.add("active");
+      if(btn.dataset.tab === "tts"){ refreshAiVoiceSelect(); }
+    });
+  });
+
+  /* ============================================================
+     3. TAB 1 — NHÂN BẢN GIỌNG NÓI
+  ============================================================ */
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let recordStream = null;
+  let recTimerInt = null;
+  let recSeconds = 0;
+  let currentSampleBlob = null;
+
+  const recBtn = $("#recBtn");
+  const recTimeEl = $("#recTime");
+  const uploadZone = $("#uploadZone");
+  const uploadInput = $("#uploadInput");
+  const samplePreview = $("#samplePreview");
+  const saveVoiceBtn = $("#saveVoiceBtn");
+  const cloneMsg = $("#cloneMsg");
+
+  recBtn.addEventListener("click", async ()=>{
+    if(mediaRecorder && mediaRecorder.state === "recording"){
+      mediaRecorder.stop();
+      return;
+    }
+    try{
+      recordStream = await navigator.mediaDevices.getUserMedia({audio:true});
+    }catch(err){
+      showMsg(cloneMsg, "Không thể truy cập micro: " + err.message, "err");
+      return;
+    }
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(recordStream);
+    mediaRecorder.ondataavailable = (e)=>{ if(e.data.size>0) recordedChunks.push(e.data); };
+    mediaRecorder.onstop = ()=>{
+      clearInterval(recTimerInt);
+      recBtn.classList.remove("recording");
+      recBtn.textContent = "●";
+      recordStream.getTracks().forEach(t=>t.stop());
+      const blob = new Blob(recordedChunks, {type:"audio/webm"});
+      currentSampleBlob = blob;
+      samplePreview.src = URL.createObjectURL(blob);
+      samplePreview.style.display = "block";
+      updateSaveBtnState();
+    };
+    mediaRecorder.start();
+    recBtn.classList.add("recording");
+    recBtn.textContent = "■";
+    recSeconds = 0;
+    recTimeEl.textContent = "00:00";
+    recTimerInt = setInterval(()=>{
+      recSeconds++;
+      recTimeEl.textContent = fmtTime(recSeconds);
+    },1000);
+  });
+
+  uploadZone.addEventListener("click", ()=> uploadInput.click());
+  uploadInput.addEventListener("change", ()=>{
+    const file = uploadInput.files[0];
+    if(!file) return;
+    currentSampleBlob = file;
+    samplePreview.src = URL.createObjectURL(file);
+    samplePreview.style.display = "block";
+    updateSaveBtnState();
+  });
+
+  function updateSaveBtnState(){
+    const nameOk = $("#voiceName").value.trim().length > 0;
+    const hasSample = !!currentSampleBlob;
+    const hasNoizId = $("#voiceNoizId").value.trim().length > 0;
+    saveVoiceBtn.disabled = !(nameOk && (hasSample || hasNoizId));
+    cloneNoizBtn.disabled = !(nameOk && hasSample);
+  }
+  $("#voiceName").addEventListener("input", updateSaveBtnState);
+  $("#voiceNoizId").addEventListener("input", updateSaveBtnState);
+
+  const cloneNoizBtn = $("#cloneNoizBtn");
+  const cloneNoizMsg = $("#cloneNoizMsg");
+  cloneNoizBtn.addEventListener("click", async ()=>{
+    const name = $("#voiceName").value.trim();
+    const proxyUrl = (localStorage.getItem(LS_PROXY_URL) || "").trim();
+    if(!name || !currentSampleBlob) return;
+    if(!proxyUrl){
+      showMsg(cloneNoizMsg, "Chưa cấu hình địa chỉ Proxy ở tab Cài đặt.", "err");
+      return;
+    }
+    const language = $("#voiceLanguage").value;
+    const denoise = $("#voiceDenoise").checked ? "true" : "false";
+    cloneNoizBtn.disabled = true;
+    cloneNoizBtn.textContent = "Đang nhân bản...";
+    showMsg(cloneNoizMsg, "Đang gửi mẫu giọng lên NOIZ để nhân bản...", "info");
+    try{
+      const qs = new URLSearchParams({ display_name: name, denoise, language });
+      const res = await fetch(proxyUrl.replace(/\/$/,"") + "/noizCloneVoice?" + qs.toString(), {
+        method: "POST",
+        body: currentSampleBlob
+      });
+      const data = await res.json().catch(()=> ({}));
+      if(!res.ok){
+        throw new Error(data.error || ("HTTP " + res.status));
+      }
+      const voiceId = data.voice_id || data.id || data.voiceId || "";
+      if(!voiceId){
+        throw new Error("NOIZ không trả về voice_id. Kiểm tra lại phản hồi API.");
+      }
+      $("#voiceNoizId").value = voiceId;
+      updateSaveBtnState();
+      showMsg(cloneNoizMsg, "Nhân bản thành công — Voice ID: " + voiceId + ". Bấm \"Lưu mẫu giọng\" để lưu lại.", "ok");
+    }catch(err){
+      showMsg(cloneNoizMsg, "Nhân bản qua NOIZ thất bại: " + err.message, "err");
+    }finally{
+      cloneNoizBtn.disabled = false;
+      cloneNoizBtn.textContent = "🧬 Nhân bản giọng qua NOIZ (tự lấy Voice ID)";
+    }
+  });
+
+  saveVoiceBtn.addEventListener("click", async ()=>{
+    const name = $("#voiceName").value.trim();
+    const gender = $("#voiceGender").value;
+    const style = $("#voiceStyle").value.trim();
+    const noizId = $("#voiceNoizId").value.trim();
+    if(!name || !(currentSampleBlob || noizId)) return;
+    try{
+      await dbAdd("voices", {
+        name, gender, style, noizId,
+        audioBlob: currentSampleBlob,
+        createdAt: Date.now()
+      });
+      showMsg(cloneMsg, "Đã lưu giọng \"" + name + "\".", "ok");
+      $("#voiceName").value = "";
+      $("#voiceStyle").value = "";
+      $("#voiceNoizId").value = "";
+      samplePreview.style.display = "none";
+      samplePreview.src = "";
+      currentSampleBlob = null;
+      saveVoiceBtn.disabled = true;
+      renderVoiceList();
+      refreshAiVoiceSelect();
+    }catch(err){
+      showMsg(cloneMsg, "Lỗi khi lưu: " + err.message, "err");
+    }
+  });
+
+  async function renderVoiceList(){
+    const list = $("#voiceList");
+    const voices = await dbGetAll("voices");
+    if(voices.length === 0){
+      list.innerHTML = '<div class="empty"><div class="big">🎙️</div>Chưa có giọng nào được lưu</div>';
+      return;
+    }
+    voices.sort((a,b)=> b.createdAt - a.createdAt);
+    list.innerHTML = "";
+    voices.forEach(v=>{
+      const item = document.createElement("div");
+      item.className = "voice-item";
+      const descParts = [v.gender];
+      if(v.style) descParts.push(v.style);
+      if(v.noizId) descParts.push("NOIZ: " + v.noizId);
+      descParts.push(fmtDate(v.createdAt));
+      item.innerHTML = `
+        <div class="voice-avatar" style="background:${colorFor(v.name)}">${initials(v.name)}</div>
+        <div class="voice-meta">
+          <div class="name">${escapeHtml(v.name)}</div>
+          <div class="desc">${descParts.map(escapeHtml).join(" · ")}</div>
+        </div>
+        <div class="voice-actions">
+          ${v.audioBlob ? '<button class="icon-btn" data-act="play" title="Nghe thử">▶</button>' : ''}
+          <button class="icon-btn" data-act="del" title="Xoá">✕</button>
+        </div>`;
+      const playBtn = item.querySelector('[data-act="play"]');
+      if(playBtn) playBtn.addEventListener("click", ()=>{
+        const a = new Audio(URL.createObjectURL(v.audioBlob));
+        a.play();
+      });
+      item.querySelector('[data-act="del"]').addEventListener("click", async ()=>{
+        if(!confirm('Xoá giọng "'+v.name+'"?')) return;
+        await dbDelete("voices", v.id);
+        renderVoiceList();
+        refreshAiVoiceSelect();
+      });
+      list.appendChild(item);
+    });
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement("div");
+    d.textContent = str == null ? "" : str;
+    return d.innerHTML;
+  }
+
+  /* ---- Đồng bộ danh sách giọng "custom" từ NOIZ ---- */
+  const syncNoizBtn = $("#syncNoizBtn");
+  const syncMsg = $("#syncMsg");
+  syncNoizBtn.addEventListener("click", syncNoizVoices);
+
+  async function syncNoizVoices(){
+    const proxyUrl = (localStorage.getItem(LS_PROXY_URL) || "").trim();
+    if(!proxyUrl){
+      showMsg(syncMsg, "Chưa cấu hình địa chỉ Proxy. Vào tab Cài đặt để nhập trước.", "err");
+      return;
+    }
+    syncNoizBtn.disabled = true;
+    syncNoizBtn.textContent = "Đang tải...";
+    try{
+      const url = proxyUrl.replace(/\/$/,"") + "/noizVoices?voice_type=custom&keyword=&skip=0&limit=50";
+      const res = await fetch(url);
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const remoteList = Array.isArray(data) ? data
+        : (data.voices || data.items || data.data || data.results || []);
+      if(!Array.isArray(remoteList) || remoteList.length === 0){
+        showMsg(syncMsg, "NOIZ không trả về giọng custom nào cho tài khoản này.", "info");
+        return;
+      }
+      const existing = await dbGetAll("voices");
+      let added = 0, updated = 0;
+      for(const rv of remoteList){
+        const rid = String(rv.voice_id || rv.id || rv.voiceId || "");
+        const rname = rv.name || rv.voice_name || ("Giọng NOIZ " + rid);
+        if(!rid) continue;
+        const match = existing.find(v => v.noizId === rid);
+        if(match){
+          if(match.name !== rname){
+            match.name = rname;
+            await dbPut("voices", match);
+            updated++;
+          }
+        } else {
+          await dbAdd("voices", {
+            name: rname, gender:"Khác", style:"", noizId: rid,
+            audioBlob: null, createdAt: Date.now()
+          });
+          added++;
+        }
+      }
+      showMsg(syncMsg, "Đồng bộ xong: " + added + " giọng mới, " + updated + " giọng cập nhật.", "ok");
+      renderVoiceList();
+      refreshAiVoiceSelect();
+    }catch(err){
+      showMsg(syncMsg, "Lỗi đồng bộ NOIZ: " + err.message, "err");
+    }finally{
+      syncNoizBtn.disabled = false;
+      syncNoizBtn.textContent = "⟳ Đồng bộ từ NOIZ";
+    }
+  }
+
+  /* ============================================================
+     4. TAB 2 — VĂN BẢN → GIỌNG NÓI
+  ============================================================ */
+  const ttsText = $("#ttsText");
+  const charCount = $("#charCount");
+  ttsText.addEventListener("input", ()=>{
+    charCount.textContent = ttsText.value.length + " ký tự";
+  });
+
+  const optSystem = $("#optSystem");
+  const optAI = $("#optAI");
+  const panelSystem = $("#panelSystem");
+  const panelAI = $("#panelAI");
+  let ttsSource = "system";
+
+  optSystem.addEventListener("click", ()=>{
+    ttsSource = "system";
+    optSystem.classList.add("active"); optAI.classList.remove("active");
+    panelSystem.style.display = "block"; panelAI.style.display = "none";
+  });
+  optAI.addEventListener("click", ()=>{
+    ttsSource = "ai";
+    optAI.classList.add("active"); optSystem.classList.remove("active");
+    panelAI.style.display = "block"; panelSystem.style.display = "none";
+    refreshAiVoiceSelect();
+  });
+
+  // ---- Giọng hệ thống (Web Speech API) ----
+  const systemVoiceSelect = $("#systemVoiceSelect");
+  function loadSystemVoices(){
+    const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    if(voices.length === 0){
+      systemVoiceSelect.innerHTML = '<option value="">Đang tải danh sách giọng...</option>';
+      return;
+    }
+    systemVoiceSelect.innerHTML = "";
+    const viVoices = voices.filter(v=> v.lang && v.lang.toLowerCase().startsWith("vi"));
+    const others = voices.filter(v=> !(v.lang && v.lang.toLowerCase().startsWith("vi")));
+    const buildOpt = (v, idx)=>{
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = v.name + " (" + v.lang + ")";
+      return opt;
+    };
+    if(viVoices.length){
+      const group = document.createElement("optgroup");
+      group.label = "Tiếng Việt";
+      viVoices.forEach(v=> group.appendChild(buildOpt(v, voices.indexOf(v))));
+      systemVoiceSelect.appendChild(group);
+    }
+    if(others.length){
+      const group = document.createElement("optgroup");
+      group.label = "Ngôn ngữ khác";
+      others.forEach(v=> group.appendChild(buildOpt(v, voices.indexOf(v))));
+      systemVoiceSelect.appendChild(group);
+    }
+  }
+  if(window.speechSynthesis){
+    loadSystemVoices();
+    window.speechSynthesis.onvoiceschanged = loadSystemVoices;
+  }
+
+  const rateRange = $("#rateRange"), rateVal = $("#rateVal");
+  rateRange.addEventListener("input", ()=> rateVal.textContent = parseFloat(rateRange.value).toFixed(1)+"×");
+  const pitchRange = $("#pitchRange"), pitchVal = $("#pitchVal");
+  pitchRange.addEventListener("input", ()=> pitchVal.textContent = parseFloat(pitchRange.value).toFixed(1));
+
+  const aiRateRange = $("#aiRateRange"), aiRateVal = $("#aiRateVal");
+  aiRateRange.addEventListener("input", ()=> aiRateVal.textContent = parseFloat(aiRateRange.value).toFixed(1)+"×");
+  const aiPitchRange = $("#aiPitchRange"), aiPitchVal = $("#aiPitchVal");
+  aiPitchRange.addEventListener("input", ()=> aiPitchVal.textContent = parseFloat(aiPitchRange.value).toFixed(1));
+
+  // ---- Chọn giọng AI đã nhân bản ----
+  const aiVoiceSelect = $("#aiVoiceSelect");
+  async function refreshAiVoiceSelect(){
+    const all = await dbGetAll("voices");
+    const voices = all.filter(v=> v.noizId);
+    if(voices.length === 0){
+      aiVoiceSelect.innerHTML = '<option value="">Chưa có giọng có Voice ID NOIZ — thêm ở tab "Nhân bản giọng nói"</option>';
+      return;
+    }
+    aiVoiceSelect.innerHTML = "";
+    voices.sort((a,b)=> b.createdAt - a.createdAt).forEach(v=>{
+      const opt = document.createElement("option");
+      opt.value = v.id;
+      opt.textContent = v.name + (v.style ? " — " + v.style : "");
+      aiVoiceSelect.appendChild(opt);
+    });
+  }
+
+  // ---- Tạo giọng nói ----
+  const generateBtn = $("#generateBtn");
+  const ttsMsg = $("#ttsMsg");
+  const resultBox = $("#resultBox");
+  const resultAudio = $("#resultAudio");
+  const resultTag = $("#resultTag");
+  const downloadBtn = $("#downloadBtn");
+  let lastGeneratedBlob = null;
+  let lastGeneratedName = "giong-noi";
+
+  generateBtn.addEventListener("click", async ()=>{
+    const text = ttsText.value.trim();
+    if(!text){
+      showMsg(ttsMsg, "Vui lòng nhập văn bản.", "err");
+      return;
+    }
+    if(ttsSource === "system"){
+      await generateSystemSpeech(text);
+    } else {
+      await generateAiSpeech(text);
+    }
+  });
+
+  async function generateSystemSpeech(text){
+    if(!window.speechSynthesis){
+      showMsg(ttsMsg, "Trình duyệt không hỗ trợ Web Speech API.", "err");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const voices = window.speechSynthesis.getVoices();
+    const idx = systemVoiceSelect.value;
+    const utter = new SpeechSynthesisUtterance(text);
+    if(idx !== "" && voices[idx]) utter.voice = voices[idx];
+    utter.rate = parseFloat(rateRange.value);
+    utter.pitch = parseFloat(pitchRange.value);
+    window.speechSynthesis.speak(utter);
+
+    resultTag.textContent = "Hệ thống";
+    resultTag.className = "tag sys";
+    resultAudio.removeAttribute("src");
+    resultAudio.style.display = "none";
+    downloadBtn.style.display = "none";
+    resultBox.classList.add("show");
+    showMsg(ttsMsg, "Đang phát trực tiếp qua loa thiết bị (giọng hệ thống không tạo ra file tải về).", "info");
+
+    addHistoryEntry({
+      type: "system",
+      voiceName: (voices[idx] && voices[idx].name) || "Giọng mặc định",
+      text, rate: utter.rate, pitch: utter.pitch,
+      audioBlob: null
+    });
+  }
+
+  async function generateAiSpeech(text){
+    const proxyUrl = (localStorage.getItem(LS_PROXY_URL) || "").trim();
+    const voiceId = aiVoiceSelect.value;
+
+    if(!voiceId){
+      showMsg(ttsMsg, "Chưa có giọng nào để dùng — tạo giọng ở tab 1 trước (cần có Voice ID NOIZ).", "err");
+      return;
+    }
+    if(!proxyUrl){
+      showMsg(ttsMsg, "Chưa cấu hình địa chỉ Proxy. Vào tab Cài đặt để thêm (bắt buộc để tránh lỗi CORS khi gọi NOIZ).", "err");
+      return;
+    }
+
+    const voices = await dbGetAll("voices");
+    const voice = voices.find(v=> String(v.id) === String(voiceId));
+    if(!voice){
+      showMsg(ttsMsg, "Không tìm thấy dữ liệu giọng đã chọn.", "err");
+      return;
+    }
+    if(!voice.noizId){
+      showMsg(ttsMsg, "Giọng \"" + voice.name + "\" chưa có Voice ID NOIZ. Vào tab 1 để bổ sung hoặc bấm \"Đồng bộ từ NOIZ\".", "err");
+      return;
+    }
+
+    generateBtn.disabled = true;
+    generateBtn.textContent = "Đang tạo giọng nói...";
+    showMsg(ttsMsg, "Đang gửi yêu cầu tới NOIZ (qua proxy)...", "info");
+
+    try{
+      const res = await fetch(proxyUrl.replace(/\/$/,"") + "/noizTts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, voice_id: voice.noizId, output_format: "mp3" })
+      });
+
+      if(!res.ok){
+        let detail = "";
+        try{ detail = (await res.json()).error || ""; }catch(e){}
+        throw new Error("Proxy/NOIZ lỗi HTTP " + res.status + (detail ? " — " + detail : ""));
+      }
+      const audioBlob = await res.blob();
+      lastGeneratedBlob = audioBlob;
+      lastGeneratedName = "giong-noi-" + voice.name.replace(/\s+/g,"_");
+
+      resultTag.textContent = "AI · " + voice.name;
+      resultTag.className = "tag ai";
+      resultAudio.src = URL.createObjectURL(audioBlob);
+      resultAudio.style.display = "block";
+      downloadBtn.style.display = "inline-flex";
+      resultBox.classList.add("show");
+      showMsg(ttsMsg, "Đã tạo giọng nói thành công.", "ok");
+
+      addHistoryEntry({
+        type:"ai", voiceName: voice.name, text,
+        rate: parseFloat(aiRateRange.value), pitch: parseFloat(aiPitchRange.value),
+        audioBlob
+      });
+    }catch(err){
+      showMsg(ttsMsg, "Không gọi được API NOIZ (" + err.message + "). Kiểm tra lại API key / Voice ID ở tab Cài đặt và tab 1.", "err");
+    }finally{
+      generateBtn.disabled = false;
+      generateBtn.textContent = "Tạo giọng nói";
+    }
+  }
+
+  downloadBtn.addEventListener("click", ()=>{
+    if(!lastGeneratedBlob) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(lastGeneratedBlob);
+    a.download = lastGeneratedName + ".mp3";
+    a.click();
+  });
+
+  /* ---- Lịch sử ---- */
+  async function addHistoryEntry(entry){
+    entry.createdAt = Date.now();
+    await dbAdd("history", entry);
+    renderHistory();
+  }
+
+  async function renderHistory(){
+    const wrap = $("#histWrap");
+    const items = await dbGetAll("history");
+    if(items.length === 0){
+      wrap.innerHTML = '<div class="empty"><div class="big">🕘</div>Chưa có lịch sử</div>';
+      return;
+    }
+    items.sort((a,b)=> b.createdAt - a.createdAt);
+    let rows = "";
+    items.slice(0,50).forEach(it=>{
+      rows += `<tr data-id="${it.id}">
+        <td><span class="tag ${it.type==='ai'?'ai':'sys'}">${it.type==='ai' ? 'AI' : 'Hệ thống'}</span></td>
+        <td>${escapeHtml(it.voiceName || "—")}</td>
+        <td><span class="txt-clip" title="${escapeHtml(it.text)}">${escapeHtml(it.text)}</span></td>
+        <td>${fmtDate(it.createdAt)}</td>
+        <td style="white-space:nowrap;">
+          ${it.audioBlob ? '<button class="icon-btn" data-act="play" title="Nghe lại">▶</button> <button class="icon-btn" data-act="dl" title="Tải xuống">⬇</button>' : '<span class="hint">—</span>'}
+          <button class="icon-btn" data-act="del" title="Xoá">✕</button>
+        </td>
+      </tr>`;
+    });
+    wrap.innerHTML = `<table class="hist"><thead><tr>
+        <th>Loại</th><th>Giọng</th><th>Nội dung</th><th>Thời gian</th><th></th>
+      </tr></thead><tbody>${rows}</tbody></table>`;
+
+    wrap.querySelectorAll("tr").forEach(tr=>{
+      const id = Number(tr.dataset.id);
+      const playBtn = tr.querySelector('[data-act="play"]');
+      const dlBtn = tr.querySelector('[data-act="dl"]');
+      const delBtn = tr.querySelector('[data-act="del"]');
+      if(playBtn) playBtn.addEventListener("click", async ()=>{
+        const all = await dbGetAll("history");
+        const rec = all.find(x=>x.id===id);
+        if(rec && rec.audioBlob){ new Audio(URL.createObjectURL(rec.audioBlob)).play(); }
+      });
+      if(dlBtn) dlBtn.addEventListener("click", async ()=>{
+        const all = await dbGetAll("history");
+        const rec = all.find(x=>x.id===id);
+        if(rec && rec.audioBlob){
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(rec.audioBlob);
+          a.download = "giong-noi-" + id + ".mp3";
+          a.click();
+        }
+      });
+      if(delBtn) delBtn.addEventListener("click", async ()=>{
+        await dbDelete("history", id);
+        renderHistory();
+      });
+    });
+  }
+
+  /* ============================================================
+     5. TAB 3 — CÀI ĐẶT (khoá bằng mật khẩu)
+  ============================================================ */
+  const lockCard = $("#lockCard");
+  const settingsCard = $("#settingsCard");
+  const lockPill = $("#lockPill");
+  const lockPillTxt = $("#lockPillTxt");
+
+  function setUnlockedUI(unlocked){
+    lockCard.style.display = unlocked ? "none" : "block";
+    settingsCard.style.display = unlocked ? "block" : "none";
+    lockPill.classList.toggle("locked", !unlocked);
+    lockPillTxt.textContent = unlocked ? "Cài đặt: đã mở khoá" : "Cài đặt: đã khoá";
+  }
+
+  function getStoredPassword(){
+    return localStorage.getItem(LS_PASSWORD) || DEFAULT_PASSWORD;
+  }
+
+  $("#pwShowBtn").addEventListener("click", ()=>{
+    const inp = $("#pwInput");
+    inp.type = inp.type === "password" ? "text" : "password";
+  });
+
+  $("#unlockBtn").addEventListener("click", ()=>{
+    const val = $("#pwInput").value;
+    if(val === getStoredPassword()){
+      localStorage.setItem(LS_UNLOCKED, "1");
+      setUnlockedUI(true);
+      $("#pwInput").value = "";
+      loadApiSettingsIntoForm();
+    } else {
+      showMsg($("#lockMsg"), "Mật khẩu không đúng.", "err");
+    }
+  });
+  $("#pwInput").addEventListener("keydown", (e)=>{ if(e.key==="Enter") $("#unlockBtn").click(); });
+
+  $("#relockBtn").addEventListener("click", ()=>{
+    localStorage.removeItem(LS_UNLOCKED);
+    setUnlockedUI(false);
+  });
+
+  function loadApiSettingsIntoForm(){
+    $("#proxyUrlInput").value = localStorage.getItem(LS_PROXY_URL) || "";
+  }
+
+  $("#saveApiBtn").addEventListener("click", ()=>{
+    const proxyUrl = $("#proxyUrlInput").value.trim();
+    localStorage.setItem(LS_PROXY_URL, proxyUrl);
+    showMsg($("#apiMsg"), "Đã lưu địa chỉ Proxy.", "ok");
+  });
+
+  $("#changePwBtn").addEventListener("click", ()=>{
+    const newPw = $("#newPwInput").value;
+    if(!newPw || newPw.length < 4){
+      showMsg($("#pwChangeMsg"), "Mật khẩu cần tối thiểu 4 ký tự.", "err");
+      return;
+    }
+    localStorage.setItem(LS_PASSWORD, newPw);
+    $("#newPwInput").value = "";
+    showMsg($("#pwChangeMsg"), "Đã đổi mật khẩu cài đặt.", "ok");
+  });
+
+  /* ============================================================
+     6. KHỞI TẠO
+  ============================================================ */
+  function init(){
+    renderVoiceList();
+    renderHistory();
+    refreshAiVoiceSelect();
+    const unlocked = localStorage.getItem(LS_UNLOCKED) === "1";
+    setUnlockedUI(unlocked);
+    if(unlocked) loadApiSettingsIntoForm();
+  }
+  init();
+
+})();
+</script>
+</body>
+</html>
